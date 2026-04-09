@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>RESCUE MOXA — OS WARS</title>
+<link href="https://fonts.googleapis.com
+<style>@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=Bebas+Neue&display=swap');</style>/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+html,body{width:100%;height:100%;overflow:hidden;touch-action:none;}
+
+/* ══ OS THEME VARS ══ */
+body[data-os="ios"]{
+  --wall:#1c1c2e;--wall-b:#2d2d44;--path:#f5f5f0;--path-b:#e8e8e0;
+  --accent:#007aff;--accent2:#5ac8fa;--accent3:#ff2d55;
+  --bg1:#0a0a1a;--bg2:#12122a;--bg3:#1a1a3a;
+  --txt:#ffffff;--txt2:#8e8ea0;--txt3:#007aff;
+  --btn-bg:linear-gradient(145deg,#007aff,#005fd4);
+  --btn-border:#5ac8fa;--logo-color:#007aff;
+  --hud-bg:rgba(10,10,26,.9);--ctrl-bg:#0d0d1f;
+  --ghost-filter:drop-shadow(0 0 6px #007aff);
+  --os-name:"iOS";
+}
+body[data-os="bb"]{
+  --wall:#0f1a0f;--wall-b:#1a2e1a;--path:#e8f0e8;--path-b:#d0e0d0;
+  --accent:#00aa44;--accent2:#88ff88;--accent3:#ff8800;
+  --bg1:#050f05;--bg2:#0a180a;--bg3:#0f2010;
+  --txt:#ffffff;--txt2:#88aa88;--txt3:#00cc55;
+  --btn-bg:linear-gradient(145deg,#006622,#003311);
+  --btn-border:#00aa44;--logo-color:#00cc55;
+  --hud-bg:rgba(5,15,5,.9);--ctrl-bg:#080f08;
+  --ghost-filter:drop-shadow(0 0 6px #00cc55);
+  --os-name:"BB";
+}
+body[data-os="wm"]{
+  --wall:#1a0a2e;--wall-b:#2e1a4e;--path:#f0e8ff;--path-b:#e0d0f8;
+  --accent:#00bcf2;--accent2:#ff8c00;--accent3:#e81123;
+  --bg1:#0a0516;--bg2:#100a20;--bg3:#180f2e;
+  --txt:#ffffff;--txt2:#8888aa;--txt3:#00bcf2;
+  --btn-bg:linear-gradient(145deg,#00bcf2,#0078d4);
+  --btn-border:#00bcf2;--logo-color:#00bcf2;
+  --hud-bg:rgba(10,5,22,.9);--ctrl-bg:#0c0818;
+  --ghost-filter:drop-shadow(0 0 6px #00bcf2);
+  --os-name:"WinMo";
+}
+
+body{
+  background:var(--bg1);color:var(--txt);
+  font-family:'Share Tech Mono',monospace;
+  display:flex;flex-direction:column;
+  position:fixed;inset:0;
+  transition:background .5s;
+}
+
+/* ══ TOP BAR ══ */
+#topBar{
+  flex:0 0 auto;width:100%;height:48px;
+  background:var(--hud-bg);
+  border-bottom:2px solid var(--accent);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;z-index:200;
+  box-shadow:0 2px 16px color-mix(in srgb, var(--accent) 30%, transparent);
+  backdrop-filter:blur(8px);
+}
+.tLogo{
+  font-family:'Orbitron',sans-serif;font-size:13px;
+  color:var(--logo-color);
+  text-shadow:0 0 10px var(--accent);letter-spacing:2px;
+}
+#osChip{
+  font-size:10px;padding:2px 8px;border-radius:10px;
+  border:1px solid var(--accent);color:var(--accent2);
+  background:color-mix(in srgb,var(--accent) 15%,transparent);
+  letter-spacing:1px;
+}
+.tStats{display:flex;gap:12px;}
+.tStat{font-size:10px;color:var(--txt2);letter-spacing:1px;}
+.tStat b{color:var(--txt);font-size:12px;}
+
+/* ══ GAME AREA ══ */
+#gameArea{flex:1 1 0;width:100%;position:relative;overflow:hidden;background:var(--bg1);min-height:0;}
+
+/* ══ SCREENS ══ */
+.scr{
+  position:absolute;inset:0;z-index:600;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:18px;text-align:center;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2),var(--bg3));
+}
+.scr.hide{display:none!important;}
+.sT{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(18px,6vw,30px);
+  color:var(--accent);text-shadow:0 0 18px var(--accent);
+  letter-spacing:3px;margin-bottom:6px;line-height:1.2;
+}
+.sS{font-size:clamp(12px,3.5vw,18px);color:var(--accent2);margin-bottom:8px;letter-spacing:1px;}
+.sI{font-size:clamp(10px,2.8vw,13px);color:var(--txt2);line-height:1.9;margin-bottom:12px;max-width:320px;}
+.sI b{color:var(--accent2);}
+.btn{
+  padding:12px 28px;margin:5px;
+  font-family:'Orbitron',sans-serif;font-size:clamp(12px,4vw,16px);letter-spacing:2px;
+  background:var(--btn-bg);color:#fff;
+  border:2px solid var(--btn-border);border-radius:6px;cursor:pointer;
+  box-shadow:0 0 14px color-mix(in srgb,var(--accent) 40%,transparent),0 3px 0 rgba(0,0,0,.5);
+  outline:none;-webkit-appearance:none;appearance:none;
+  transition:filter .15s,transform .1s;
+}
+.btn:active{transform:scale(.93) translateY(2px);filter:brightness(1.3);}
+.btn2{border-color:var(--txt2);color:var(--txt2);background:transparent;}
+
+/* ══ OS PICKER ══ */
+.osRow{display:flex;gap:10px;justify-content:center;margin:10px 0;flex-wrap:wrap;}
+.osCard{
+  width:140px;border:2px solid var(--txt2);border-radius:12px;padding:14px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  background:color-mix(in srgb,var(--bg3) 80%,transparent);
+  cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s;
+}
+.osCard:active,.osCard.sel{
+  border-color:var(--accent);transform:scale(1.04);
+  box-shadow:0 0 20px color-mix(in srgb,var(--accent) 50%,transparent);
+}
+.osIco{font-size:36px;filter:drop-shadow(0 0 6px var(--accent));}
+.osNm{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--accent);letter-spacing:2px;}
+.osDsc{font-size:9px;color:var(--txt2);line-height:1.5;text-align:center;}
+.osTag{font-size:9px;color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  padding:2px 8px;border-radius:8px;border:1px solid var(--accent);margin-top:2px;}
+
+/* char cards */
+.cRow{display:flex;gap:12px;justify-content:center;margin-top:6px;flex-wrap:wrap;}
+.cCard{
+  width:130px;border:2px solid var(--txt2);border-radius:10px;padding:12px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:color-mix(in srgb,var(--bg3) 70%,transparent);cursor:pointer;
+  transition:border-color .2s,transform .15s;
+}
+.cCard:active{transform:scale(1.05);border-color:var(--accent);}
+.cN{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--accent);letter-spacing:1px;}
+.cD{font-size:9px;color:var(--txt2);line-height:1.5;text-align:center;}
+.cW{font-size:32px;margin:2px 0;}
+.cT{font-size:9px;color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  padding:2px 8px;border-radius:8px;border:1px solid var(--accent);}
+
+/* ══ BOARD ══ */
+#board{position:absolute;top:0;left:0;overflow:hidden;}
+
+/* maze tiles — styled per OS in JS for performance */
+.W{position:absolute;}
+.P{position:absolute;}
+
+/* iOS tiles */
+body[data-os="ios"] .W{background:linear-gradient(135deg,#1c1c2e,#252540);border:1px solid #2d2d50;}
+body[data-os="ios"] .P{background:linear-gradient(135deg,#f5f5ff,#ebebff);border:1px solid rgba(0,122,255,.15);}
+/* BB tiles */
+body[data-os="bb"] .W{background:linear-gradient(135deg,#0f1a0f,#1a2e1a);border:1px solid #1e3a1e;}
+body[data-os="bb"] .P{background:linear-gradient(135deg,#eaf4ea,#ddf0dd);border:1px solid rgba(0,170,68,.12);}
+/* WM tiles */
+body[data-os="wm"] .W{background:linear-gradient(135deg,#1a0a2e,#261540);border:1px solid #2e1a4e;}
+body[data-os="wm"] .P{background:linear-gradient(135deg,#f2eeff,#e8e0ff);border:1px solid rgba(0,188,242,.12);}
+
+/* iOS: rounded path corners feel */
+body[data-os="ios"] .P{border-radius:2px;}
+/* BB: grid-like sharp */
+body[data-os="bb"] .W,.bb .P{border-radius:0;}
+/* WM: slight bevel */
+body[data-os="wm"] .P{border-radius:1px;}
+
+/* ══ HUD ══ */
+#hud{
+  position:absolute;top:0;left:0;right:0;z-index:80;
+  padding:5px 8px 3px;
+  background:linear-gradient(180deg,var(--hud-bg),transparent);
+  display:flex;align-items:flex-start;justify-content:space-between;
+  pointer-events:none;backdrop-filter:blur(4px);
+}
+.hL,.hR{display:flex;flex-direction:column;gap:2px;}
+#hpTrack{width:110px;height:10px;background:rgba(0,0,0,.4);border:1.5px solid var(--accent);border-radius:4px;overflow:hidden;}
+#hpFill{height:100%;width:100%;border-radius:3px;transition:width .2s,background .3s;}
+#hpTxt{font-size:9px;color:var(--txt2);letter-spacing:1px;}
+#gTxt{font-size:9px;color:var(--accent3);}
+#lvTxt{font-size:13px;color:var(--accent);text-shadow:0 0 8px var(--accent);text-align:right;font-family:'Orbitron',sans-serif;}
+#powTxt{font-size:9px;color:var(--accent2);text-align:right;min-height:11px;}
+#aimTxt{font-size:9px;color:var(--txt2);text-align:right;min-height:11px;}
+#osBadge{font-size:8px;color:var(--accent);text-align:right;letter-spacing:1px;opacity:.7;}
+
+/* ══ ENTITIES ══ */
+.ent{position:absolute;display:flex;align-items:center;justify-content:center;line-height:1;}
+#player{z-index:24;filter:var(--ghost-filter);}
+#player.hit{filter:brightness(12) saturate(0)!important;}
+#wepArm{position:absolute;z-index:25;pointer-events:none;font-size:13px;line-height:1;}
+
+/* aim dots */
+.aDot{position:absolute;z-index:19;pointer-events:none;
+  width:4px;height:4px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 4px var(--accent);}
+
+/* ghost — OS-colored glow */
+.ghost{z-index:15;font-size:22px;}
+.ghost{filter:var(--ghost-filter);}
+.ghost{animation:gfl 2s ease-in-out infinite;}
+@keyframes gfl{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.ghost.locked::after{content:'';position:absolute;inset:-4px;border:2px solid var(--accent2);border-radius:50%;animation:lp .5s ease-in-out infinite;}
+@keyframes lp{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(1.2);}}
+
+/* moxa */
+#moxa{z-index:18;font-size:24px;
+  filter:drop-shadow(0 0 8px var(--accent2)) drop-shadow(0 0 20px var(--accent));
+  animation:mxP 1.2s ease-in-out infinite;}
+@keyframes mxP{0%,100%{transform:scale(1);}50%{transform:scale(1.25);}}
+
+/* items */
+.med{z-index:17;font-size:20px;filter:drop-shadow(0 0 5px #00ff88);animation:bob 2s ease-in-out infinite;}
+.pow{z-index:17;font-size:20px;filter:drop-shadow(0 0 6px var(--accent2));animation:powB 1.5s ease-in-out infinite;}
+.snk{z-index:16;font-size:20px;filter:drop-shadow(0 0 4px #44ff44);animation:snkW .22s ease-in-out infinite alternate;}
+
+/* OS-specific collectibles */
+.osKey{z-index:17;font-size:18px;animation:keyBob 1.8s ease-in-out infinite;filter:drop-shadow(0 0 8px var(--accent));}
+@keyframes keyBob{0%,100%{transform:scale(1) rotate(-5deg);}50%{transform:scale(1.2) rotate(5deg);}}
+
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px) scale(1.1);}}
+@keyframes powB{0%,100%{transform:scale(1) rotate(0);}50%{transform:scale(1.2) rotate(15deg);}}
+@keyframes snkW{0%{transform:rotate(-10deg);}100%{transform:rotate(10deg);}}
+
+/* ══ FX ══ */
+.bullet{position:absolute;z-index:27;pointer-events:none;
+  width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,#fff 10%,var(--accent2) 50%,var(--accent));
+  box-shadow:0 0 8px var(--accent2),0 0 16px var(--accent);}
+.mflash{position:absolute;z-index:30;pointer-events:none;font-size:18px;
+  animation:mfx .14s ease-out forwards;}
+@keyframes mfx{0%{transform:scale(.3) rotate(0);opacity:1;}100%{transform:scale(2.2) rotate(40deg);opacity:0;}}
+.sArc{position:absolute;z-index:30;pointer-events:none;border-radius:50%;
+  border:3px solid var(--accent2);box-shadow:0 0 10px var(--accent2),inset 0 0 8px color-mix(in srgb,var(--accent) 30%,transparent);
+  animation:sArcFx .38s ease-out forwards;}
+@keyframes sArcFx{0%{transform:scale(.2);opacity:1;}60%{opacity:1;}100%{transform:scale(1.9);opacity:0;}}
+.sSp{position:absolute;z-index:31;pointer-events:none;font-size:16px;
+  animation:sSpFx .35s ease-out forwards;}
+@keyframes sSpFx{0%{transform:scale(.4) rotate(-20deg);opacity:1;}100%{transform:scale(1.6) rotate(60deg);opacity:0;}}
+.gDie{position:absolute;z-index:50;pointer-events:none;font-size:22px;
+  animation:gDieFx .6s ease-out forwards;}
+@keyframes gDieFx{0%{transform:scale(.5);opacity:1;}50%{transform:scale(2.2) rotate(20deg);opacity:1;}100%{transform:scale(3.5) rotate(50deg);opacity:0;}}
+.hitFx{position:absolute;z-index:28;pointer-events:none;border-radius:50%;
+  background:radial-gradient(color-mix(in srgb,var(--accent2) 60%,transparent),color-mix(in srgb,var(--accent) 20%,transparent),transparent);
+  animation:hfx .25s ease-out forwards;}
+@keyframes hfx{0%{transform:scale(.4);opacity:1;}100%{transform:scale(2.8);opacity:0;}}
+.snkBite{position:absolute;z-index:60;pointer-events:none;font-size:22px;animation:snkBfx .4s ease-out forwards;}
+@keyframes snkBfx{0%{transform:scale(.5);opacity:1;}100%{transform:scale(2.5) rotate(25deg);opacity:0;}}
+
+/* ── OS UNLOCK FX ── */
+.osUnlock{position:absolute;z-index:70;pointer-events:none;
+  font-family:'Orbitron',sans-serif;font-size:clamp(16px,5vw,24px);
+  color:var(--accent);text-shadow:0 0 20px var(--accent);
+  animation:unlockFx 1.4s ease-out forwards;white-space:nowrap;text-align:center;}
+@keyframes unlockFx{0%{opacity:0;transform:scale(.3) translateY(20px);}30%{opacity:1;transform:scale(1.1) translateY(0);}80%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(.9) translateY(-30px);}}
+
+/* float texts */
+.ft{position:absolute;z-index:310;pointer-events:none;
+  font-size:13px;font-weight:bold;font-family:'Share Tech Mono',monospace;
+  animation:ftFx .9s ease-out forwards;white-space:nowrap;}
+@keyframes ftFx{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-38px);}}
+.ftG{color:#00ff88;text-shadow:0 0 6px #00ff88;}
+.ftY{color:var(--accent2);text-shadow:0 0 5px var(--accent);}
+.ftR{color:#ff4444;text-shadow:0 0 5px #ff0000;}
+.ftO{color:#ff8800;text-shadow:0 0 5px #ff8800;}
+.ftB{color:var(--accent);text-shadow:0 0 8px var(--accent);}
+
+/* overlays */
+#blood{position:absolute;inset:0;
+  background:radial-gradient(ellipse,#ff000055,#cc000077);
+  opacity:0;z-index:110;pointer-events:none;transition:opacity .1s;}
+#iFlash{position:absolute;inset:0;pointer-events:none;z-index:109;}
+#iFlash.on{animation:iFx .1s linear infinite;}
+@keyframes iFx{0%,100%{background:rgba(255,50,50,0);}50%{background:rgba(255,50,50,.13);}}
+#jScare{position:absolute;inset:0;background:#000000ef;
+  display:none;z-index:220;align-items:center;justify-content:center;flex-direction:column;gap:8px;}
+.jsI{font-size:64px;animation:jShk .06s infinite;}
+.jsT{font-family:'Orbitron',sans-serif;font-size:17px;color:var(--accent3);text-shadow:0 0 12px var(--accent3);animation:jShk .06s infinite;}
+@keyframes jShk{0%{transform:translate(-4px,-3px);}33%{transform:translate(4px,3px);}66%{transform:translate(-3px,4px);}100%{transform:translate(3px,-3px);}}
+
+/* banners */
+#banner{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);
+  z-index:300;pointer-events:none;white-space:nowrap;
+  font-family:'Orbitron',sans-serif;font-size:clamp(18px,6vw,28px);
+  color:var(--accent);text-shadow:0 0 20px var(--accent),0 0 4px #000;
+  opacity:0;transition:opacity .3s;}
+.fBanner{position:absolute;top:18%;left:50%;transform:translateX(-50%);
+  z-index:300;pointer-events:none;white-space:nowrap;
+  border-radius:8px;padding:6px 14px;font-size:14px;font-family:'Share Tech Mono',monospace;
+  opacity:0;transition:opacity .18s;}
+#snkBanner{background:rgba(0,30,0,.9);border:2px solid #44ff44;color:#44ff44;}
+#diffBanner{background:rgba(30,10,0,.9);border:2px solid var(--accent3);color:var(--accent3);}
+#twistBanner{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);
+  z-index:302;pointer-events:none;white-space:pre-line;
+  font-family:'Orbitron',sans-serif;font-size:clamp(13px,4vw,20px);
+  color:var(--accent);text-shadow:0 0 18px var(--accent);
+  opacity:0;transition:opacity .25s;text-align:center;line-height:1.5;}
+
+/* ── NEW: OS FIREWALL ALERT ── */
+#fwAlert{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:303;pointer-events:none;
+  font-family:'Orbitron',sans-serif;font-size:clamp(11px,3.5vw,16px);
+  color:#fff;text-align:center;
+  background:color-mix(in srgb,var(--accent3) 20%,rgba(0,0,0,.9));
+  border:2px solid var(--accent3);border-radius:8px;
+  padding:10px 18px;line-height:1.6;
+  opacity:0;transition:opacity .2s;}
+
+/* death */
+#deathSc{position:absolute;inset:0;background:#000;
+  display:none;z-index:9500;
+  align-items:center;justify-content:center;flex-direction:column;}
+.dI{font-size:80px;animation:dShk .07s infinite;}
+.dT{font-family:'Orbitron',sans-serif;font-size:20px;letter-spacing:4px;
+  color:var(--accent3);text-shadow:0 0 28px var(--accent3);margin-top:10px;animation:dShk .07s infinite;}
+@keyframes dShk{0%{transform:translate(-4px,-3px) rotate(-2deg);}50%{transform:translate(4px,3px) rotate(2deg);}100%{transform:translate(-3px,4px) rotate(-1deg);}}
+
+/* ══ CONTROLS ══ */
+#controls{
+  flex:0 0 auto;width:100%;
+  background:var(--ctrl-bg);
+  border-top:2px solid var(--accent);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 12px calc(10px + env(safe-area-inset-bottom));gap:6px;z-index:200;
+  box-shadow:0 -2px 12px color-mix(in srgb,var(--accent) 15%,transparent);
+}
+.dpad{width:110px;height:110px;position:relative;flex:0 0 110px;}
+.dp{
+  position:absolute;width:34px;height:34px;
+  background:color-mix(in srgb,var(--accent) 15%,rgba(0,0,0,.6));
+  border:2px solid var(--accent);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--accent2);cursor:pointer;
+  box-shadow:0 3px 0 rgba(0,0,0,.5);
+  -webkit-appearance:none;outline:none;
+  transition:background .1s;
+}
+.dp:active,.dp.pressed{background:var(--accent)!important;color:#fff!important;transform:translateY(2px)!important;}
+#dpU{top:0;left:38px;}#dpD{bottom:0;left:38px;}
+#dpL{top:38px;left:0;}#dpR{top:38px;right:0;}
+
+/* center panel */
+.cMid{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;}
+#cLbl{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--accent);letter-spacing:1px;}
+#aimInfo{font-size:9px;color:var(--txt2);min-height:11px;}
+#cdO{width:64px;height:5px;background:rgba(0,0,0,.4);border:1px solid var(--accent);border-radius:3px;margin-top:2px;}
+#cdI{height:100%;width:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .06s;}
+.cdL{font-size:7px;color:var(--txt2);margin-top:1px;letter-spacing:1px;}
+/* OS key counter */
+#keyCounter{font-size:9px;color:var(--accent);margin-top:2px;letter-spacing:1px;min-height:11px;}
+
+/* attack button */
+#atkBtn{
+  flex:0 0 68px;width:68px;height:68px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--accent) 60%,#000),color-mix(in srgb,var(--accent) 20%,#000));
+  border:3px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  cursor:pointer;
+  box-shadow:0 0 18px color-mix(in srgb,var(--accent) 40%,transparent),0 4px 0 rgba(0,0,0,.6);
+  -webkit-appearance:none;outline:none;position:relative;
+}
+#atkBtn:active,#atkBtn.cd{transform:scale(.92);border-color:var(--txt2);}
+#atkIco{font-size:26px;line-height:1;pointer-events:none;}
+.aL{position:absolute;bottom:-16px;font-size:8px;color:var(--accent2);letter-spacing:1px;pointer-events:none;}
+
+/* game over stats */
+.goS{font-size:12px;color:var(--txt2);line-height:2;margin:6px 0 12px;}
+
+/* ══ OS SELECTION SCREEN glow bg ══ */
+#sOS .osRow .osCard:nth-child(1){--card-accent:#007aff;}
+#sOS .osRow .osCard:nth-child(2){--card-accent:#00cc55;}
+#sOS .osRow .osCard:nth-child(3){--card-accent:#00bcf2;}
+
+/* ══ SCAN LINES ── unique texture per OS ══ */
+body[data-os="ios"] #board::after{
+  content:'';position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,122,255,.03) 3px,rgba(0,122,255,.03) 4px);
+}
+body[data-os="bb"] #board::after{
+  content:'';position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent,transparent 3px,rgba(0,204,85,.03) 3px,rgba(0,204,85,.03) 4px);
+}
+body[data-os="wm"] #board::after{
+  content:'';position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(0,188,242,.03) 4px,rgba(0,188,242,.03) 5px);
+}
+</style>
+</head>
+<body data-os="ios">
+
+<!-- TOP BAR -->
+<div id="topBar">
+  <div class="tLogo">⚡ RESCUE MOXA</div>
+  <div id="osChip">iOS</div>
+  <div class="tStats">
+    <div class="tStat">LV <b id="tLv">1</b></div>
+    <div class="tStat">SC <b id="tSc">0</b></div>
+    <div class="tStat">💀 <b id="tKl">0</b></div>
+  </div>
+</div>
+
+<!-- GAME AREA -->
+<div id="gameArea">
+
+  <div id="deathSc" style="display:none;"><div class="dI">💀</div><div class="dT">SYSTEM CRASH</div></div>
+
+  <!-- INTRO -->
+  <div id="sI" class="scr">
+    <div style="font-size:64px;animation:mxP 1.8s infinite;filter:drop-shadow(0 0 20px var(--accent));">📱</div>
+    <div class="sT" style="margin-top:10px;">RESCUE MOXA</div>
+    <div class="sS" style="letter-spacing:3px;">OS WARS EDITION</div>
+    <div class="sI">
+      The maze changes with every OS.<br>
+      <b>Each platform has unique ghosts, traps & abilities.</b><br>
+      Collect OS Keys 🔑 to unlock special powers.<br>
+      Reach Moxa 🧑 before the system crashes!
+    </div>
+    <button class="btn" id="bEnter">▶ BOOT GAME</button>
+  </div>
+
+  <!-- OS SELECT -->
+  <div id="sOS" class="scr hide">
+    <div class="sT" style="font-size:clamp(14px,5vw,22px);">SELECT OPERATING SYSTEM</div>
+    <div class="sS">Each OS changes the maze, enemies & abilities</div>
+    <div class="osRow">
+      <div class="osCard" id="osIos">
+        <div class="osIco">🍎</div>
+        <div class="osNm">iOS</div>
+        <div class="osDsc">Glass walls · Touch ghosts · Siri Shield</div>
+        <div class="osTag">SMOOTH & SLEEK</div>
+      </div>
+      <div class="osCard" id="osBb">
+        <div class="osIco">🫐</div>
+        <div class="osNm">BLACKBERRY</div>
+        <div class="osDsc">Grid maze · BBM ghosts · Keyboard Dash</div>
+        <div class="osTag">CORPORATE GRID</div>
+      </div>
+      <div class="osCard" id="osWm">
+        <div class="osIco">🪟</div>
+        <div class="osNm">WINDOWS MOBILE</div>
+        <div class="osDsc">Tile maze · Metro ghosts · Start Screen Bomb</div>
+        <div class="osTag">LIVE TILES</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY -->
+  <div id="sMn" class="scr hide">
+    <div class="sT" style="font-size:clamp(14px,5vw,20px);">SYSTEM MANUAL</div>
+    <div class="sI">
+      <b>🗺️ Goal:</b> Navigate the maze → reach Moxa 🧑<br>
+      <b>🔑 OS Keys:</b> Collect 3 → trigger OS SPECIAL POWER<br>
+      <b>🔫 Gunner:</b> Auto-aims at nearest ghost<br>
+      <b>⚔️ Swordsman:</b> Melee slash — clears adjacent ghosts<br>
+      <b>💊 Med Kit:</b> Walk over → +25 HP<br>
+      <b>⚡ Power Up:</b> 9s damage boost<br>
+      <b>🐍 Snakes (Lv3+):</b> Burst from walls<br>
+      <b>🍎 iOS Special:</b> SIRI SHIELD — 5s invincibility<br>
+      <b>🫐 BB Special:</b> KEYBOARD DASH — teleport forward 4 cells<br>
+      <b>🪟 WM Special:</b> LIVE TILE BOMB — stuns all ghosts 3s
+    </div>
+    <button class="btn" id="bStart">CHOOSE WARRIOR</button>
+  </div>
+
+  <!-- CHAR SELECT -->
+  <div id="sCh" class="scr hide">
+    <div class="sS">CHOOSE YOUR WARRIOR</div>
+    <div class="cRow">
+      <div class="cCard" id="chA">
+        <div class="cW">🔫</div>
+        <div class="cN">GUNNER</div>
+        <div class="cD">Auto-aims at nearest ghost. Long range instant kill!</div>
+        <div class="cT">🎯 RANGED · AUTO-AIM</div>
+      </div>
+      <div class="cCard" id="chB">
+        <div class="cW">⚔️</div>
+        <div class="cN">SWORDSMAN</div>
+        <div class="cD">Auto-aims & slashes nearby ghosts in arc!</div>
+        <div class="cT">💥 MELEE · AUTO-AIM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="sOv" class="scr hide">
+    <div class="sT">SYSTEM FAILURE</div>
+    <div id="goLv" style="font-size:15px;color:var(--txt2);margin:5px 0 2px;"></div>
+    <div id="goSt" class="goS"></div>
+    <div id="goKeys" style="font-size:11px;color:var(--accent);margin-bottom:10px;"></div>
+    <button class="btn" id="bRes">🔁 REBOOT</button>
+  </div>
+
+  <!-- WIN -->
+  <div id="sWn" class="scr hide">
+    <div style="font-size:56px;margin-bottom:4px;">🧑✨</div>
+    <div class="sT" style="color:var(--accent2);font-size:clamp(16px,6vw,26px);">MOXA RESCUED!</div>
+    <div id="wMsg" style="font-size:14px;color:var(--txt2);margin:6px 0 3px;"></div>
+    <div id="wSc" style="font-size:11px;color:var(--txt2);margin-bottom:14px;"></div>
+    <button class="btn" id="bNext">▶ NEXT LEVEL</button>
+    <button class="btn btn2" id="bRst" style="font-size:13px;padding:10px 22px;">🔁 RESTART</button>
+  </div>
+
+  <!-- BOARD -->
+  <div id="board">
+    <div id="blood"></div>
+    <div id="iFlash"></div>
+    <div id="jScare" style="display:none;"><div class="jsI">👻</div><div class="jsT">GHOST BREACH!</div></div>
+    <div id="banner"></div>
+    <div id="snkBanner" class="fBanner">🐍 SNAKE PROCESS!</div>
+    <div id="diffBanner" class="fBanner" style="top:28%;">⚠️ DIFFICULTY SPIKE!</div>
+    <div id="twistBanner"></div>
+    <div id="fwAlert"></div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hL">
+      <div id="hpTrack"><div id="hpFill"></div></div>
+      <div id="hpTxt">HP: 100</div>
+      <div id="gTxt"></div>
+    </div>
+    <div class="hR">
+      <div id="lvTxt">LV 1</div>
+      <div id="powTxt"></div>
+      <div id="aimTxt"></div>
+      <div id="osBadge">iOS</div>
+    </div>
+  </div>
+
+</div><!-- /gameArea -->
+
+<!-- CONTROLS -->
+<div id="controls">
+  <div class="dpad">
+    <div class="dp" id="dpU">▲</div>
+    <div class="dp" id="dpL">◀</div>
+    <div class="dp" id="dpR">▶</div>
+    <div class="dp" id="dpD">▼</div>
+  </div>
+  <div class="cMid">
+    <div id="cLbl">—</div>
+    <div id="aimInfo">No target</div>
+    <div id="cdO"><div id="cdI"></div></div>
+    <div class="cdL">COOLDOWN</div>
+    <div id="keyCounter">🔑 Keys: 0/3</div>
+  </div>
+  <div id="atkBtn">
+    <span id="atkIco">🔫</span>
+    <span class="aL" id="atkLbl">FIRE</span>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ════ TUNING ════ */
+const MAX_HP=100, HEAL=25, INV_MS=1400;
+const GUN_CD=480, SWD_CD=600;
+const GUN_RNG=10, SWD_RNG=2;
+const G_RESP=3200, MOVE_RPT=145;
+
+/* ════ OS CONFIG ════ */
+const OS_CFG={
+  ios:{
+    name:'iOS', chip:'iOS', badge:'🍎 iOS', wallEmoji:'',
+    ghostEmoji:'👻', ghostLabel:'TOUCH GHOST',
+    specialName:'SIRI SHIELD', specialEmoji:'🛡️',
+    specialFn:'siriShield', specialDesc:'5s Full Invincibility!',
+    keyEmoji:'🔑',
+    twistExtra:{msg:'📲 APP CRASH!\nGhosts teleport randomly!', fn:'appCrash'},
+    scanColor:'rgba(0,122,255,.04)',
+  },
+  bb:{
+    name:'BLACKBERRY', chip:'BB', badge:'🫐 BB OS', wallEmoji:'',
+    ghostEmoji:'📟', ghostLabel:'BBM GHOST',
+    specialName:'KEYBOARD DASH', specialEmoji:'⌨️',
+    specialFn:'keyboardDash', specialDesc:'Dash 4 cells forward!',
+    keyEmoji:'🔑',
+    twistExtra:{msg:'📧 BBM FLOOD!\nGhosts multiply!', fn:'bbmFlood'},
+    scanColor:'rgba(0,204,85,.04)',
+  },
+  wm:{
+    name:'WINDOWS MOBILE', chip:'WM', badge:'🪟 WinMo', wallEmoji:'',
+    ghostEmoji:'🪟', ghostLabel:'METRO GHOST',
+    specialName:'TILE BOMB', specialEmoji:'💣',
+    specialFn:'tileBomb', specialDesc:'Stun all ghosts 3s!',
+    keyEmoji:'🔑',
+    twistExtra:{msg:'🔵 BSOD EVENT!\nSpeed surge + maze reset!', fn:'bsodEvent'},
+    scanColor:'rgba(0,188,242,.04)',
+  }
+};
+
+let currentOS='ios';
+let osKeys=0; // keys collected this level
+const OS_KEYS_NEEDED=3;
+let specialReady=false;
+let specialActive=false;
+let ghostsStunned=false;
+let stunTimer=null;
+let bbDashDir='right';
+
+/* ════ DIFFICULTY ════ */
+let SZ=24, ROWS=19, COLS=21;
+const tier=l=>Math.floor((l-1)/2);
+function lvCfg(l){
+  const t=tier(l);
+  return{
+    ghosts:Math.min(1+t,6),
+    gSpeed:Math.max(90,360-t*55),
+    gDmg:8+t*7,
+    snakes:l>=3,
+    snakeCnt:l<3?0:Math.min(1+Math.floor((l-3)/2),3),
+    snakeDmg:12+t*6,
+    meds:l<=2?3:l<=4?2:1,
+    pows:1,
+    osKeyCount: Math.min(2+Math.floor(l/2),5),
+  };
+}
+
+/* ════ PLOT TWISTS ════ */
+const TWISTS=[
+  null,
+  {msg:'👾 GHOST SURGE!\nAll ghosts duplicated!', fn:'doubleGhosts'},
+  {msg:'🌀 MAZE SHIFT!\nNew maze generated!', fn:'mazeShift'},
+  {msg:'💨 SPEED SPIKE!\nEverything faster!', fn:'speedSurge'},
+  {msg:'💊 MEDS STOLEN!\nAll med kits vanish!', fn:'stolenMeds'},
+  {msg:'🌑 GHOST HORDE!\nExtra ghosts spawn!', fn:'ghostHorde'},
+  {msg:'🔥 INFERNO!\nSnakes appear now!', fn:'inferno'},
+  {msg:'⚡ POWER DRAIN!\nBoost cancelled!', fn:'drainPow'},
+];
+function getTwist(l){
+  // every 3rd level also get OS-specific twist
+  if(l%3===0) return OS_CFG[currentOS].twistExtra;
+  return TWISTS[(l-1)%TWISTS.length];
+}
+
+/* ════ STATE ════ */
+let maze=[], px=1, py=1, hp=MAX_HP, lv=1, ch='A';
+let ghosts=[], meds=[], pows=[], aimDots=[], osKeyItems=[];
+let moxaX=0, moxaY=0;
+let inv=false, invT=null;
+let active=false;
+let boosted=false, boostT=null;
+let cdRun=false, cdRaf=null;
+let score=0, kills=0, totalKeys=0;
+let facing='right';
+let target=null;
+let snkTimers=[];
+
+/* ════ DOM ════ */
+const GA=document.getElementById('gameArea');
+const BOARD=document.getElementById('board');
+const scrI=document.getElementById('sI');
+const scrOS=document.getElementById('sOS');
+const scrMn=document.getElementById('sMn');
+const scrCh=document.getElementById('sCh');
+const scrOv=document.getElementById('sOv');
+const scrWn=document.getElementById('sWn');
+const deathSc=document.getElementById('deathSc');
+const OV_IDS=['blood','iFlash','jScare','banner','snkBanner','diffBanner','twistBanner','fwAlert'];
+
+function G(id){return document.getElementById(id);}
+const SCRS=[scrI,scrOS,scrMn,scrCh,scrOv,scrWn];
+function showScr(el){SCRS.forEach(s=>s.classList.add('hide'));if(el)el.classList.remove('hide');}
+
+/* ════ WIRING ════ */
+G('bEnter').addEventListener('click',()=>showScr(scrOS));
+G('osIos').addEventListener('click',()=>{setOS('ios');showScr(scrMn);});
+G('osBb').addEventListener('click',()=>{setOS('bb');showScr(scrMn);});
+G('osWm').addEventListener('click',()=>{setOS('wm');showScr(scrMn);});
+G('bStart').addEventListener('click',()=>showScr(scrCh));
+G('chA').addEventListener('click',()=>startGame('A'));
+G('chB').addEventListener('click',()=>startGame('B'));
+G('bRes').addEventListener('click',()=>{lv=1;kills=0;score=0;totalKeys=0;showScr(scrOS);});
+G('bNext').addEventListener('click',()=>{showScr(null);startLevel();});
+G('bRst').addEventListener('click',()=>{lv=1;kills=0;score=0;totalKeys=0;showScr(scrOS);});
+
+function setOS(os){
+  currentOS=os;
+  document.body.setAttribute('data-os',os);
+  const cfg=OS_CFG[os];
+  G('osChip').innerText=cfg.chip;
+  G('osBadge').innerText=cfg.badge;
+}
+
+/* ════ D-PAD ════ */
+;(function(){
+  [{id:'dpU',dx:0,dy:-1,dir:'up'},
+   {id:'dpD',dx:0,dy:1,dir:'down'},
+   {id:'dpL',dx:-1,dy:0,dir:'left'},
+   {id:'dpR',dx:1,dy:0,dir:'right'}].forEach(({id,dx,dy,dir})=>{
+    const el=G(id);
+    let iv=null;
+    const press=e=>{
+      e.preventDefault();
+      el.classList.add('pressed');
+      if(iv)clearInterval(iv);
+      facing=dir; bbDashDir=dir;
+      doMove(dx,dy);
+      iv=setInterval(()=>doMove(dx,dy),MOVE_RPT);
+    };
+    const release=e=>{
+      e.preventDefault();
+      el.classList.remove('pressed');
+      if(iv){clearInterval(iv);iv=null;}
+    };
+    el.addEventListener('touchstart',press,{passive:false});
+    el.addEventListener('touchend',release,{passive:false});
+    el.addEventListener('touchcancel',release,{passive:false});
+    el.addEventListener('mousedown',press);
+    el.addEventListener('mouseup',release);
+    el.addEventListener('mouseleave',release);
+  });
+})();
+
+G('atkBtn').addEventListener('touchstart',e=>{e.preventDefault();doAttack();},{passive:false});
+G('atkBtn').addEventListener('mousedown',()=>doAttack());
+window.addEventListener('keydown',e=>{
+  if(!active)return;
+  const M={ArrowUp:[0,-1,'up'],ArrowDown:[0,1,'down'],
+           ArrowLeft:[-1,0,'left'],ArrowRight:[1,0,'right'],
+           w:[0,-1,'up'],s:[0,1,'down'],a:[-1,0,'left'],d:[1,0,'right']};
+  if(M[e.key]){e.preventDefault();const[dx,dy,dir]=M[e.key];facing=dir;bbDashDir=dir;doMove(dx,dy);}
+  if(e.key===' '||e.key==='f'){e.preventDefault();doAttack();}
+  // Q = OS special (keyboard shortcut)
+  if(e.key==='q'||e.key==='Q'){e.preventDefault();tryOsSpecial();}
+});
+
+/* Long-press attack button = OS special */
+let atkHold=null;
+G('atkBtn').addEventListener('touchstart',e=>{
+  atkHold=setTimeout(()=>{tryOsSpecial();},600);
+},{passive:false});
+G('atkBtn').addEventListener('touchend',()=>{clearTimeout(atkHold);},{passive:false});
+
+/* ════ START GAME ════ */
+function startGame(c){
+  ch=c; lv=1; hp=MAX_HP; score=0; kills=0; totalKeys=0;
+  boosted=false; cdRun=false; target=null;
+  syncUI();
+  showScr(null);
+  startLevel();
+}
+function syncUI(){
+  const g=ch==='A';
+  G('atkIco').innerText=g?'🔫':'⚔️';
+  G('atkLbl').innerText=g?'FIRE':'SLASH';
+  G('cLbl').innerText=g?'🔫 GUNNER':'⚔️ SWORDSMAN';
+}
+
+/* ════ START LEVEL ════ */
+function startLevel(){
+  active=false;
+  ghosts.forEach(g=>{clearInterval(g.iv);clearTimeout(g.rt);});
+  snkTimers.forEach(clearTimeout); snkTimers=[];
+  ghosts=[]; meds=[]; pows=[]; aimDots=[]; osKeyItems=[];
+  clearTimeout(invT); inv=false;
+  clearTimeout(boostT); boosted=false;
+  cancelAnimationFrame(cdRaf); cdRun=false;
+  target=null; osKeys=0; specialReady=false; specialActive=false;
+  ghostsStunned=false; clearTimeout(stunTimer);
+  updKeyHUD();
+
+  /* save overlays */
+  const ovNodes=OV_IDS.map(id=>{const el=document.getElementById(id);return el||null;}).filter(Boolean);
+  BOARD.innerHTML='';
+  ovNodes.forEach(el=>BOARD.appendChild(el));
+
+  /* reset overlays */
+  G('blood').style.opacity=0;
+  G('iFlash').className='';
+  G('jScare').style.display='none';
+  G('banner').style.opacity='0';
+  G('snkBanner').style.opacity='0';
+  G('diffBanner').style.opacity='0';
+  G('twistBanner').style.opacity='0';
+  G('twistBanner').innerText='';
+  G('fwAlert').style.opacity='0';
+  G('fwAlert').innerText='';
+
+  /* board size */
+  const ww=GA.clientWidth||window.innerWidth;
+  const wh=GA.clientHeight||(window.innerHeight-G('topBar').offsetHeight-G('controls').offsetHeight);
+  SZ=Math.floor(Math.min(ww/13,wh/11));
+  SZ=Math.max(18,Math.min(SZ,28));
+  COLS=Math.floor(ww/SZ);if(COLS%2===0)COLS--;
+  ROWS=Math.floor(wh/SZ);if(ROWS%2===0)ROWS--;
+  COLS=Math.max(11,COLS);ROWS=Math.max(11,ROWS);
+  BOARD.style.width=COLS*SZ+'px';
+  BOARD.style.height=ROWS*SZ+'px';
+  BOARD.style.left=Math.max(0,Math.floor((ww-COLS*SZ)/2))+'px';
+  BOARD.style.top=Math.max(0,Math.floor((wh-ROWS*SZ)/2))+'px';
+
+  px=1;py=1;hp=MAX_HP;
+
+  genMaze();
+  drawMaze();
+  const cfg=lvCfg(lv);
+  spawnMoxa();
+  spawnGhosts(cfg);
+  spawnItems(cfg);
+  spawnOsKeys(cfg);
+  mkPlayer();
+  updHUD();
+  updPow();
+  setCD(1);
+
+  if(lv>1&&tier(lv)>tier(lv-1)) flashBanner('diffBanner','⚠️ DIFFICULTY SPIKE!',2400);
+  showBanner('LEVEL '+lv);
+
+  if(cfg.snakes){
+    for(let i=0;i<cfg.snakeCnt;i++)
+      schedSnake(cfg,3500+i*1800+Math.random()*1500);
+  }
+
+  const twist=getTwist(lv);
+  if(twist){
+    setTimeout(()=>{
+      if(!active)return;
+      showTwist(twist.msg);
+      applyTwist(twist.fn,cfg);
+    },2200);
+  }
+
+  G('tLv').innerText=lv;
+  G('tSc').innerText=score;
+  G('tKl').innerText=kills;
+
+  active=true;
+}
+
+/* ════ OS KEY SPAWNING ════ */
+function spawnOsKeys(cfg){
+  const ex=[{x:1,y:1},{x:moxaX,y:moxaY}];
+  ghosts.forEach(g=>ex.push({x:g.x,y:g.y}));
+  const count=cfg.osKeyCount||3;
+  for(let i=0;i<count;i++){
+    const p=rndSpot(ex);if(!p)break;ex.push(p);
+    const el=document.createElement('div');
+    el.className='ent osKey';
+    el.innerText=OS_CFG[currentOS].keyEmoji;
+    el.style.cssText=`left:${p.x*SZ}px;top:${p.y*SZ}px;width:${SZ}px;height:${SZ}px;font-size:${SZ-6}px;`;
+    BOARD.appendChild(el);
+    osKeyItems.push({x:p.x,y:p.y,el});
+  }
+}
+function updKeyHUD(){
+  const cfg=OS_CFG[currentOS];
+  if(specialReady){
+    G('keyCounter').innerText=`${cfg.specialEmoji} SPECIAL READY! (hold FIRE)`;
+    G('keyCounter').style.color='var(--accent2)';
+  } else {
+    G('keyCounter').innerText=`🔑 Keys: ${osKeys}/${OS_KEYS_NEEDED}`;
+    G('keyCounter').style.color='var(--accent)';
+  }
+}
+
+/* ════ OS SPECIAL POWERS ════ */
+function tryOsSpecial(){
+  if(!active||!specialReady||specialActive)return;
+  const cfg=OS_CFG[currentOS];
+  applyOsSpecial(cfg.specialFn);
+  specialReady=false;specialActive=true;
+  updKeyHUD();
+  setTimeout(()=>{specialActive=false;},8000);
+}
+
+function applyOsSpecial(fn){
+  const cfg=OS_CFG[currentOS];
+  const txt=document.createElement('div');
+  txt.className='osUnlock';
+  txt.innerText=`${cfg.specialEmoji} ${cfg.specialName}!\n${cfg.specialDesc}`;
+  txt.style.cssText=`left:50%;top:40%;transform:translate(-50%,-50%);z-index:400;`;
+  BOARD.appendChild(txt);
+  setTimeout(()=>{if(txt.isConnected)txt.remove();},1500);
+
+  switch(fn){
+    case 'siriShield':
+      // iOS: 5s full invincibility + glow
+      inv=true; clearTimeout(invT);
+      invT=setTimeout(()=>{inv=false;},5000);
+      fTxt(px*SZ,(py-1)*SZ,'🛡️ INVINCIBLE!','ftB');
+      break;
+    case 'keyboardDash':
+      // BB: dash 4 cells in current direction
+      const dirs={right:[1,0],left:[-1,0],up:[0,-1],down:[0,1]};
+      const[dx,dy]=dirs[bbDashDir]||[1,0];
+      let nx=px,ny=py,steps=0;
+      while(steps<4){
+        const tx=nx+dx,ty=ny+dy;
+        if(!open(tx,ty))break;
+        nx=tx;ny=ty;steps++;
+      }
+      if(steps>0){
+        px=nx;py=ny;placePlayer();
+        fTxt(px*SZ,(py-1)*SZ,'⌨️ DASH!','ftB');
+        checkPickups();checkMoxa();
+      }
+      break;
+    case 'tileBomb':
+      // WM: stun all ghosts 3s
+      ghostsStunned=true;
+      clearTimeout(stunTimer);
+      ghosts.forEach(g=>{
+        if(g.el&&g.el.isConnected){
+          g.el.style.filter='brightness(3) saturate(0)';
+          g.el.style.opacity='0.5';
+        }
+      });
+      fTxt(px*SZ,(py-1)*SZ,'💣 GHOSTS STUNNED!','ftB');
+      stunTimer=setTimeout(()=>{
+        ghostsStunned=false;
+        ghosts.forEach(g=>{
+          if(g.el&&g.el.isConnected){
+            g.el.style.filter='';g.el.style.opacity='';
+          }
+        });
+      },3000);
+      break;
+  }
+}
+
+/* ════ OS TWIST EXTRA FNS ════ */
+function applyOsExtraTwist(fn,cfg){
+  switch(fn){
+    case 'appCrash':
+      // iOS: ghosts teleport to random positions
+      ghosts.forEach(g=>{
+        const p=rndSpot([{x:px,y:py}]);
+        if(p){g.x=p.x;g.y=p.y;if(g.el)g.el.style.left=g.x*SZ+'px',g.el.style.top=g.y*SZ+'px';}
+      });
+      break;
+    case 'bbmFlood':
+      for(let i=0;i<2;i++) mkGhost(cfg,[{x:px,y:py}],i);
+      updGhostHUD();
+      break;
+    case 'bsodEvent':
+      // Speed surge + maze reset
+      const faster=Math.max(60,cfg.gSpeed-60);
+      ghosts.forEach(g=>{clearInterval(g.iv);g.iv=setInterval(()=>moveGhost(g,{...cfg,gSpeed:faster}),faster);});
+      genMaze();
+      [...BOARD.children].forEach(el=>{if(el.classList.contains('W')||el.classList.contains('P'))el.remove();});
+      drawMaze();
+      if(maze[py][px]){px=1;py=1;}
+      placePlayer();
+      break;
+  }
+}
+
+/* ════ PLOT TWISTS ════ */
+function showTwist(msg){
+  const b=G('twistBanner');
+  b.innerText=msg;b.style.opacity='1';
+  setTimeout(()=>b.style.opacity='0',2800);
+}
+function applyTwist(fn,cfg){
+  // check if it's an OS-specific twist
+  const osCfg=OS_CFG[currentOS];
+  if(fn===osCfg.twistExtra.fn){applyOsExtraTwist(fn,cfg);return;}
+  switch(fn){
+    case 'doubleGhosts':
+      [...ghosts].forEach((_,i)=>mkGhost(cfg,[{x:px,y:py}],i));
+      updGhostHUD();break;
+    case 'mazeShift':
+      genMaze();
+      [...BOARD.children].forEach(el=>{if(el.classList.contains('W')||el.classList.contains('P'))el.remove();});
+      drawMaze();
+      if(maze[py][px]){px=1;py=1;}
+      placePlayer();break;
+    case 'speedSurge':
+      const faster=Math.max(60,cfg.gSpeed-60);
+      ghosts.forEach(g=>{clearInterval(g.iv);g.iv=setInterval(()=>moveGhost(g,{...cfg,gSpeed:faster}),faster);});
+      break;
+    case 'stolenMeds':
+      meds.forEach(m=>{if(m.el.isConnected)m.el.remove();}); meds=[];break;
+    case 'ghostHorde':
+      for(let i=0;i<3;i++) mkGhost(cfg,[{x:px,y:py}],i);
+      updGhostHUD();break;
+    case 'inferno':
+      if(cfg.snakes) for(let i=0;i<2;i++) schedSnake(cfg,500+i*800);
+      break;
+    case 'drainPow':
+      boosted=false;clearTimeout(boostT);updPow();break;
+  }
+}
+
+/* ════ MAZE ════ */
+function genMaze(){
+  maze=[];
+  for(let r=0;r<ROWS;r++) maze[r]=new Uint8Array(COLS).fill(1);
+  function carve(cx,cy){
+    const D=[[0,-2],[2,0],[0,2],[-2,0]].sort(()=>Math.random()-.5);
+    for(const[dx,dy]of D){
+      const nx=cx+dx,ny=cy+dy;
+      if(ny>0&&ny<ROWS-1&&nx>0&&nx<COLS-1&&maze[ny][nx]){
+        maze[cy+dy/2][cx+dx/2]=0;maze[ny][nx]=0;carve(nx,ny);
+      }
+    }
+  }
+  maze[1][1]=0;carve(1,1);
+}
+function drawMaze(){
+  const f=document.createDocumentFragment();
+  const ws=`width:${SZ}px;height:${SZ}px;`;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const el=document.createElement('div');
+    el.className=maze[r][c]?'W':'P';
+    el.style.cssText=ws+`left:${c*SZ}px;top:${r*SZ}px;`;
+    f.appendChild(el);
+  }
+  BOARD.appendChild(f);
+}
+
+/* ════ HELPERS ════ */
+const mhd=(x1,y1,x2,y2)=>Math.abs(x1-x2)+Math.abs(y1-y2);
+function open(x,y){return y>=0&&y<ROWS&&x>=0&&x<COLS&&maze[y]&&!maze[y][x];}
+function openCells(ex=[]){
+  const s=[];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++)
+    if(!maze[r][c]&&!ex.some(e=>e.x===c&&e.y===r)) s.push({x:c,y:r});
+  return s;
+}
+function farSpot(ex){
+  const s=openCells(ex).sort((a,b)=>mhd(b.x,b.y,1,1)-mhd(a.x,a.y,1,1));
+  const pool=s.slice(0,Math.max(1,Math.floor(s.length*.25)));
+  return pool[Math.floor(Math.random()*pool.length)]||s[0]||{x:1,y:1};
+}
+function rndSpot(ex){
+  const s=openCells(ex);
+  return s.length?s[Math.floor(Math.random()*s.length)]:null;
+}
+
+/* ════ SPAWN ════ */
+function spawnMoxa(){
+  const p=farSpot([{x:1,y:1}]);moxaX=p.x;moxaY=p.y;
+  const el=document.createElement('div');
+  el.id='moxa';el.className='ent';el.innerText='🧑';
+  el.style.cssText=`left:${moxaX*SZ}px;top:${moxaY*SZ}px;width:${SZ}px;height:${SZ}px;`;
+  BOARD.appendChild(el);
+}
+const GCL=['g1','g2','g3','g4','g5'];
+function spawnGhosts(cfg){
+  const ex=[{x:1,y:1},{x:moxaX,y:moxaY}];
+  for(let i=0;i<cfg.ghosts;i++) mkGhost(cfg,ex,i);
+}
+function mkGhost(cfg,ex,ci){
+  const p=farSpot(ex);ex.push(p);
+  const el=document.createElement('div');
+  el.className='ent ghost '+GCL[ci%GCL.length];
+  el.style.cssText=`left:${p.x*SZ}px;top:${p.y*SZ}px;width:${SZ}px;height:${SZ}px;`;
+  el.innerText=OS_CFG[currentOS].ghostEmoji;
+  BOARD.appendChild(el);
+  const g={x:p.x,y:p.y,el,iv:null,rt:null,ci:ci%GCL.length};
+  g.iv=setInterval(()=>moveGhost(g,cfg),cfg.gSpeed+(ci%GCL.length)*14);
+  ghosts.push(g);
+}
+function spawnItems(cfg){
+  const ex=[{x:1,y:1},{x:moxaX,y:moxaY}];
+  ghosts.forEach(g=>ex.push({x:g.x,y:g.y}));
+  for(let i=0;i<cfg.meds;i++){
+    const p=rndSpot(ex);if(!p)break;ex.push(p);
+    const el=document.createElement('div');
+    el.className='ent med';el.innerText='💊';
+    el.style.cssText=`left:${p.x*SZ}px;top:${p.y*SZ}px;width:${SZ}px;height:${SZ}px;`;
+    BOARD.appendChild(el);meds.push({x:p.x,y:p.y,el});
+  }
+  for(let i=0;i<cfg.pows;i++){
+    const p=rndSpot(ex);if(!p)break;ex.push(p);
+    const el=document.createElement('div');
+    el.className='ent pow';el.innerText='⚡';
+    el.style.cssText=`left:${p.x*SZ}px;top:${p.y*SZ}px;width:${SZ}px;height:${SZ}px;`;
+    BOARD.appendChild(el);pows.push({x:p.x,y:p.y,el});
+  }
+}
+
+/* ════ PLAYER ════ */
+function mkPlayer(){
+  ['player','wepArm'].forEach(id=>{const o=G(id);if(o)o.remove();});
+  const p=document.createElement('div');
+  p.id='player';p.className='ent';
+  p.innerText='🧑';
+  p.style.cssText=`width:${SZ}px;height:${SZ}px;font-size:${SZ-4}px;`;
+  BOARD.appendChild(p);
+  const w=document.createElement('div');
+  w.id='wepArm';
+  w.innerText=ch==='A'?'🔫':'⚔️';
+  BOARD.appendChild(w);
+  placePlayer();
+}
+function placePlayer(){
+  const p=G('player');
+  if(p){p.style.left=px*SZ+'px';p.style.top=py*SZ+'px';}
+  doAimUpdate();
+}
+
+/* ════ AUTO-AIM ════ */
+function nearestGhost(){
+  if(!ghosts.length)return null;
+  let best=null,bd=Infinity;
+  ghosts.forEach(g=>{const d=mhd(g.x,g.y,px,py);if(d<bd){bd=d;best=g;}});
+  return best;
+}
+function doAimUpdate(){
+  ghosts.forEach(g=>{if(g.el&&g.el.isConnected)g.el.classList.remove('locked');});
+  target=nearestGhost();
+  aimDots.forEach(d=>{if(d.isConnected)d.remove();}); aimDots=[];
+  if(target&&target.el&&target.el.isConnected){
+    target.el.classList.add('locked');
+    const d=mhd(target.x,target.y,px,py);
+    const s=d===0?'🎯 ON TARGET':'🎯 '+d+' cells';
+    G('aimTxt').innerText=s;G('aimInfo').innerText=s;
+    drawAim(px,py,target.x,target.y);
+    aimArm(px,py,target.x,target.y);
+  } else {
+    G('aimTxt').innerText='';G('aimInfo').innerText='No target';
+    const dm={right:[1,0],left:[-1,0],up:[0,-1],down:[0,1]};
+    const[dx,dy]=dm[facing]||[1,0];
+    aimArm(px,py,px+dx,py+dy);
+  }
+}
+function drawAim(x1,y1,x2,y2){
+  const steps=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));
+  if(!steps)return;
+  for(let i=1;i<=steps;i++){
+    const fx=x1+(x2-x1)*(i/steps),fy=y1+(y2-y1)*(i/steps);
+    const d=document.createElement('div');
+    d.className='aDot';
+    d.style.cssText=`left:${fx*SZ+SZ/2-2}px;top:${fy*SZ+SZ/2-2}px;opacity:${Math.max(.1,0.8-i/steps*.6)};`;
+    BOARD.appendChild(d);aimDots.push(d);
+  }
+}
+function aimArm(px2,py2,tx,ty){
+  const w=G('wepArm');if(!w)return;
+  const cx=px2*SZ+SZ/2,cy=py2*SZ+SZ/2;
+  const ang=Math.atan2((ty-py2)*SZ,(tx-px2)*SZ)*180/Math.PI;
+  const r=SZ*.7;
+  w.style.cssText=`position:absolute;z-index:25;pointer-events:none;font-size:13px;line-height:1;`+
+    `left:${cx+r*Math.cos(ang*Math.PI/180)-7}px;`+
+    `top:${cy+r*Math.sin(ang*Math.PI/180)-7}px;`+
+    `transform:rotate(${ang}deg);`;
+}
+
+/* ════ BFS ════ */
+function bfs(sx,sy,tx,ty){
+  if(sx===tx&&sy===ty)return null;
+  const vis=Array.from({length:ROWS},()=>new Uint8Array(COLS));
+  const par=Array.from({length:ROWS},()=>new Array(COLS).fill(null));
+  const q=[{x:sx,y:sy}];vis[sy][sx]=1;
+  const D=[[1,0],[-1,0],[0,1],[0,-1]];
+  while(q.length){
+    const c=q.shift();
+    if(c.x===tx&&c.y===ty){
+      let n={x:tx,y:ty};
+      while(par[n.y][n.x]&&!(par[n.y][n.x].x===sx&&par[n.y][n.x].y===sy))
+        n=par[n.y][n.x];
+      return n;
+    }
+    for(const[dx,dy]of D){
+      const nx=c.x+dx,ny=c.y+dy;
+      if(ny>=0&&ny<ROWS&&nx>=0&&nx<COLS&&!maze[ny][nx]&&!vis[ny][nx]){
+        vis[ny][nx]=1;par[ny][nx]={x:c.x,y:c.y};q.push({x:nx,y:ny});
+      }
+    }
+  }
+  return null;
+}
+
+/* ════ GHOST MOVE ════ */
+function moveGhost(g,cfg){
+  if(!active||!g.el||!g.el.isConnected)return;
+  if(ghostsStunned)return; // WM tile bomb stun
+  const n=bfs(g.x,g.y,px,py);
+  if(n){g.x=n.x;g.y=n.y;}
+  g.el.style.left=g.x*SZ+'px';g.el.style.top=g.y*SZ+'px';
+  if(g.x===px&&g.y===py&&!inv)takeDmg(cfg.gDmg,'ghost');
+  doAimUpdate();
+}
+
+/* ════ SNAKE ════ */
+function schedSnake(cfg,delay){
+  const t=setTimeout(()=>{if(active)launchSnake(cfg);},delay);
+  snkTimers.push(t);
+}
+function launchSnake(cfg){
+  const edges=[];
+  for(let c=1;c<COLS-1;c++){
+    if(!maze[1][c]) edges.push({x:c,y:1});
+    if(!maze[ROWS-2][c]) edges.push({x:c,y:ROWS-2});
+  }
+  for(let r=1;r<ROWS-1;r++){
+    if(!maze[r][1]) edges.push({x:1,y:r});
+    if(!maze[r][COLS-2]) edges.push({x:COLS-2,y:r});
+  }
+  if(!edges.length)return;
+  const st=edges[Math.floor(Math.random()*edges.length)];
+  flashBanner('snkBanner','🐍 SNAKE PROCESS!',1200);
+  const el=document.createElement('div');
+  el.className='ent snk';el.innerText='🐍';
+  el.style.cssText=`left:${st.x*SZ}px;top:${st.y*SZ}px;width:${SZ}px;height:${SZ}px;`;
+  BOARD.appendChild(el);
+  let sx=st.x,sy=st.y,steps=0,done=false;
+  const iv=setInterval(()=>{
+    if(!active||done||steps>40){
+      clearInterval(iv);
+      el.style.transition='opacity .3s';el.style.opacity='0';
+      setTimeout(()=>{if(el.isConnected)el.remove();},320);
+      if(active)schedSnake(cfg,5000+Math.random()*3000);
+      return;
+    }
+    const n=bfs(sx,sy,px,py);
+    if(n){sx=n.x;sy=n.y;}
+    el.style.left=sx*SZ+'px';el.style.top=sy*SZ+'px';
+    steps++;
+    if(sx===px&&sy===py){
+      done=true;
+      const b=document.createElement('div');
+      b.className='snkBite';b.innerText='💢';
+      b.style.cssText=`left:${sx*SZ}px;top:${sy*SZ}px;`;
+      BOARD.appendChild(b);setTimeout(()=>{if(b.isConnected)b.remove();},450);
+      if(!inv)takeDmg(cfg.snakeDmg,'snake');
+      fTxt(sx*SZ,sy*SZ,'🐍 -'+cfg.snakeDmg,'ftO');
+      clearInterval(iv);
+      el.style.transition='opacity .25s';el.style.opacity='0';
+      setTimeout(()=>{if(el.isConnected)el.remove();},280);
+      if(active)schedSnake(cfg,5000+Math.random()*3000);
+    }
+  },185);
+}
+
+/* ════ PLAYER MOVEMENT ════ */
+function doMove(dx,dy){
+  if(!active)return;
+  const nx=px+dx,ny=py+dy;
+  if(!open(nx,ny))return;
+  px=nx;py=ny;
+  placePlayer();
+  checkPickups();
+  checkOsKeys();
+  checkMoxa();
+}
+
+/* ════ ATTACK ════ */
+function doAttack(){
+  if(!active||cdRun)return;
+  // long-hold handled separately; quick tap = regular attack
+  if(ch==='A')fireGun(); else doSword();
+  startCD(ch==='A'?GUN_CD:SWD_CD);
+}
+function startCD(ms){
+  cdRun=true;setCD(0);G('atkBtn').classList.add('cd');
+  const t0=performance.now();
+  function tick(now){
+    const f=Math.min(1,(now-t0)/ms);
+    setCD(f);
+    if(f<1)cdRaf=requestAnimationFrame(tick);
+    else{cdRun=false;G('atkBtn').classList.remove('cd');setCD(1);}
+  }
+  cdRaf=requestAnimationFrame(tick);
+}
+function setCD(f){const b=G('cdI');if(b)b.style.width=(f*100)+'%';}
+
+/* ── Gun ── */
+function fireGun(){
+  let adx,ady;
+  if(target){const rx=target.x-px,ry=target.y-py;if(Math.abs(rx)>=Math.abs(ry)){adx=rx>0?1:-1;ady=0;}else{adx=0;ady=ry>0?1:-1;}}
+  else{const dm={right:[1,0],left:[-1,0],up:[0,-1],down:[0,1]};[adx,ady]=dm[facing]||[1,0];}
+  const mf=document.createElement('div');
+  mf.className='mflash';mf.innerText='💥';
+  mf.style.cssText=`left:${px*SZ}px;top:${py*SZ}px;`;
+  BOARD.appendChild(mf);setTimeout(()=>{if(mf.isConnected)mf.remove();},180);
+  let bx=px,by=py,rng=boosted?GUN_RNG+5:GUN_RNG;
+  const bel=document.createElement('div');
+  bel.className='bullet';
+  bel.style.cssText=`left:${px*SZ+SZ/2-4}px;top:${py*SZ+SZ/2-4}px;`;
+  BOARD.appendChild(bel);
+  const biv=setInterval(()=>{
+    bx+=adx;by+=ady;rng--;
+    if(!open(bx,by)||rng<=0){clearInterval(biv);if(bel.isConnected)bel.remove();return;}
+    bel.style.left=bx*SZ+SZ/2-4+'px';bel.style.top=by*SZ+SZ/2-4+'px';
+    for(let i=ghosts.length-1;i>=0;i--){
+      const g=ghosts[i];
+      if(g.x===bx&&g.y===by){
+        clearInterval(biv);if(bel.isConnected)bel.remove();
+        killGhost(g);hitFx(g.x,g.y);
+        fTxt(g.x*SZ,g.y*SZ,'💥 KILLED!','ftY');
+        break;
+      }
+    }
+  },46);
+}
+
+/* ── Sword ── */
+function doSword(){
+  const cx=px*SZ+SZ/2,cy=py*SZ+SZ/2;
+  const aSz=SZ*2.4;
+  const arc=document.createElement('div');
+  arc.className='sArc';
+  arc.style.cssText=`left:${cx-aSz/2}px;top:${cy-aSz/2}px;width:${aSz}px;height:${aSz}px;`;
+  BOARD.appendChild(arc);setTimeout(()=>{if(arc.isConnected)arc.remove();},420);
+  [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].forEach(([ox,oy],i)=>{
+    const sp=document.createElement('div');
+    sp.className='sSp';sp.innerText='✦';
+    sp.style.cssText=`left:${(px+ox)*SZ}px;top:${(py+oy)*SZ}px;color:var(--accent2);animation-delay:${i*13}ms;`;
+    BOARD.appendChild(sp);setTimeout(()=>{if(sp.isConnected)sp.remove();},420);
+  });
+  const rng=boosted?SWD_RNG+2:SWD_RNG;
+  const hit=ghosts.filter(g=>mhd(g.x,g.y,px,py)<=rng);
+  hit.forEach(g=>{killGhost(g);hitFx(g.x,g.y);fTxt(g.x*SZ,g.y*SZ,'⚔️ SLAIN!','ftY');});
+  if(!hit.length)fTxt(px*SZ,py*SZ,'⚔️ MISS!','ftR');
+}
+
+/* ════ KILL GHOST ════ */
+function killGhost(g){
+  clearInterval(g.iv);clearTimeout(g.rt);
+  const die=document.createElement('div');
+  die.className='gDie';die.innerText='💀';
+  die.style.cssText=`left:${g.x*SZ}px;top:${g.y*SZ}px;`;
+  BOARD.appendChild(die);setTimeout(()=>{if(die.isConnected)die.remove();},650);
+  if(g.el&&g.el.isConnected)g.el.remove();
+  const idx=ghosts.indexOf(g);if(idx>=0)ghosts.splice(idx,1);
+  kills++;score+=100;
+  G('tKl').innerText=kills;G('tSc').innerText=score;
+  doAimUpdate();updGhostHUD();
+  const cfg=lvCfg(lv);
+  g.rt=setTimeout(()=>{
+    if(!active)return;
+    const ex=[{x:px,y:py},{x:moxaX,y:moxaY}];
+    ghosts.forEach(gg=>ex.push({x:gg.x,y:gg.y}));
+    const p=farSpot(ex);
+    const el=document.createElement('div');
+    el.className='ent ghost '+GCL[g.ci];
+    el.innerText=OS_CFG[currentOS].ghostEmoji;
+    el.style.cssText=`left:${p.x*SZ}px;top:${p.y*SZ}px;width:${SZ}px;height:${SZ}px;`;
+    BOARD.appendChild(el);
+    const ng={x:p.x,y:p.y,el,iv:null,rt:null,ci:g.ci};
+    ng.iv=setInterval(()=>moveGhost(ng,cfg),cfg.gSpeed);
+    ghosts.push(ng);
+    doAimUpdate();updGhostHUD();
+  },G_RESP);
+}
+
+/* ════ VFX ════ */
+function hitFx(gx,gy){
+  const f=document.createElement('div');
+  f.className='hitFx';
+  const s=SZ+10;
+  f.style.cssText=`left:${gx*SZ-5}px;top:${gy*SZ-5}px;width:${s}px;height:${s}px;`;
+  BOARD.appendChild(f);setTimeout(()=>{if(f.isConnected)f.remove();},300);
+}
+function fTxt(x,y,txt,cls){
+  const el=document.createElement('div');
+  el.className='ft '+(cls||'ftY');
+  el.style.cssText=`left:${x}px;top:${y}px;`;
+  el.innerText=txt;
+  BOARD.appendChild(el);setTimeout(()=>{if(el.isConnected)el.remove();},950);
+}
+
+/* ════ DAMAGE ════ */
+function takeDmg(amt,src){
+  if(!active)return;
+  hp=Math.max(0,hp-amt);updHUD();
+  inv=true;clearTimeout(invT);
+  const p=G('player');if(p){p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),130);}
+  const iF=G('iFlash');if(iF)iF.className='on';
+  invT=setTimeout(()=>{inv=false;const i=G('iFlash');if(i)i.className='';},INV_MS);
+  const bl=G('blood');if(bl){bl.style.opacity=.8;setTimeout(()=>bl.style.opacity=0,300);}
+  if(src==='ghost'){
+    const js=G('jScare');if(js){js.style.display='flex';setTimeout(()=>js.style.display='none',280);}
+  }
+  if(hp<=0)gameDie();
+}
+function gameDie(){
+  active=false;
+  ghosts.forEach(g=>{clearInterval(g.iv);clearTimeout(g.rt);});
+  snkTimers.forEach(clearTimeout);snkTimers=[];
+  clearTimeout(invT);aimDots.forEach(d=>{if(d.isConnected)d.remove();});aimDots=[];
+  clearTimeout(stunTimer);
+  deathSc.style.display='flex';
+  setTimeout(()=>{
+    deathSc.style.display='none';
+    G('goLv').innerText='You reached Level '+lv+' on '+OS_CFG[currentOS].name;
+    G('goSt').innerHTML=`👻 Ghosts Slain: ${kills}<br>⭐ Score: ${score}`;
+    G('goKeys').innerText=`🔑 Total OS Keys: ${totalKeys}`;
+    showScr(scrOv);
+  },2000);
+}
+
+/* ════ PICKUPS ════ */
+function checkPickups(){
+  for(let i=meds.length-1;i>=0;i--){
+    const m=meds[i];
+    if(m.x===px&&m.y===py){
+      hp=Math.min(MAX_HP,hp+HEAL);updHUD();
+      if(m.el.isConnected)m.el.remove();meds.splice(i,1);
+      fTxt(px*SZ,(py-1)*SZ,'💊 +'+HEAL+' HP','ftG');
+    }
+  }
+  for(let i=pows.length-1;i>=0;i--){
+    const pw=pows[i];
+    if(pw.x===px&&pw.y===py){
+      if(pw.el.isConnected)pw.el.remove();pows.splice(i,1);
+      activateBoost();
+    }
+  }
+}
+function checkOsKeys(){
+  for(let i=osKeyItems.length-1;i>=0;i--){
+    const k=osKeyItems[i];
+    if(k.x===px&&k.y===py){
+      if(k.el.isConnected)k.el.remove();osKeyItems.splice(i,1);
+      osKeys++;totalKeys++;
+      score+=50;G('tSc').innerText=score;
+      if(osKeys>=OS_KEYS_NEEDED&&!specialReady&&!specialActive){
+        specialReady=true;
+        updKeyHUD();
+        const cfg=OS_CFG[currentOS];
+        showFwAlert(`🔑 ${OS_KEYS_NEEDED} KEYS COLLECTED!\n${cfg.specialEmoji} ${cfg.specialName} READY!\nHold FIRE button to activate!`);
+        fTxt(px*SZ,(py-1)*SZ,'🔑 SPECIAL READY!','ftB');
+      } else {
+        updKeyHUD();
+        fTxt(px*SZ,(py-1)*SZ,'🔑 +KEY ('+osKeys+'/'+OS_KEYS_NEEDED+')','ftB');
+      }
+    }
+  }
+}
+function showFwAlert(msg){
+  const el=G('fwAlert');
+  el.innerText=msg;el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',3000);
+}
+
+function activateBoost(){
+  boosted=true;clearTimeout(boostT);
+  fTxt(px*SZ,(py-1)*SZ,'⚡ POWER BOOST!','ftY');
+  updPow();
+  boostT=setTimeout(()=>{boosted=false;updPow();},9000);
+}
+function updPow(){G('powTxt').innerText=boosted?'⚡ BOOSTED x2':'';}
+
+/* ════ REACH MOXA ════ */
+function checkMoxa(){
+  if(px!==moxaX||py!==moxaY)return;
+  active=false;
+  ghosts.forEach(g=>{clearInterval(g.iv);clearTimeout(g.rt);});
+  snkTimers.forEach(clearTimeout);snkTimers=[];
+  aimDots.forEach(d=>{if(d.isConnected)d.remove();});aimDots=[];
+  clearTimeout(stunTimer);
+  score+=500+osKeys*100;G('tSc').innerText=score;
+  G('wMsg').innerText='Level '+lv+' Complete on '+OS_CFG[currentOS].name+'! 🎉';
+  G('wSc').innerText='Score: '+score+' | Kills: '+kills+' | Keys: '+totalKeys;
+  lv++;hp=MAX_HP;
+  showScr(scrWn);
+}
+
+/* ════ HUD ════ */
+function updHUD(){
+  const pct=hp/MAX_HP*100;
+  const fill=G('hpFill');
+  if(fill){
+    fill.style.width=pct+'%';
+    fill.style.background=hp>60?'linear-gradient(90deg,#22bb44,#00ff88)':
+                          hp>30?'linear-gradient(90deg,#cc8800,#ffcc00)':
+                                'linear-gradient(90deg,#cc2200,#ff4400)';
+  }
+  G('hpTxt').innerText='HP: '+hp+'/'+MAX_HP;
+  G('lvTxt').innerText='LV '+lv;
+  updGhostHUD();
+}
+function updGhostHUD(){
+  const cfg=lvCfg(lv);
+  G('gTxt').innerText='👻 '+ghosts.length+' alive'+(cfg.snakes?' · 🐍':'');
+}
+
+/* ════ BANNERS ════ */
+function showBanner(txt){
+  const b=G('banner');if(!b)return;
+  b.innerText=txt;b.style.opacity='1';
+  setTimeout(()=>{if(b)b.style.opacity='0';},2000);
+}
+function flashBanner(id,txt,dur){
+  const b=G(id);if(!b)return;
+  b.innerText=txt;b.style.opacity='1';
+  setTimeout(()=>{if(b)b.style.opacity='0';},dur);
+}
+
+/* ════ INIT ════ */
+setOS('ios');
+</script>
+</body>
+</html>
